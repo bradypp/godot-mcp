@@ -10,6 +10,7 @@ import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprot
 import { config } from '../config/config';
 import { logInfo, logDebug, logError } from '../utils/Logger';
 import { detectGodotPath } from '../core/PathManager';
+import { cleanup } from '../core/ProcessManager';
 import { getAllToolDefinitions, getToolHandler, isToolRegistered } from '../tools/ToolRegistry';
 import { createErrorResponse } from '../utils/ErrorHandler';
 
@@ -122,6 +123,11 @@ export class GodotMCPServer {
   public async stop(): Promise<void> {
     try {
       logInfo('Stopping Godot MCP Server...');
+      
+      // Clean up all running Godot processes
+      logInfo('Cleaning up running Godot processes...');
+      await cleanup();
+      
       await this.server.close();
       logInfo('Godot MCP Server stopped');
     } catch (error: unknown) {

@@ -3,13 +3,11 @@
  * Handles running Godot projects in debug mode
  */
 
-import { spawn } from 'child_process';
-
 import { prepareToolArgs, validateBasicArgs } from '../BaseToolHandler';
 import { createErrorResponse } from '../../utils/ErrorHandler';
 import { isGodotProject } from '../../utils/FileUtils';
 import { detectGodotPath } from '../../core/PathManager';
-import { getActiveProcess, setActiveProcess } from '../../core/ProcessManager';
+import { runGodotProject } from '../../core/ProcessManager';
 import { logDebug } from '../../utils/Logger';
 import { ToolResponse, ToolDefinition } from '../../server/types';
 
@@ -69,61 +67,18 @@ export const handleRunProject = async (args: any): Promise<ToolResponse> => {
       ]);
     }
 
-    // Kill any existing process
-    const activeProcess = getActiveProcess();
-    if (activeProcess) {
-      logDebug('Killing existing Godot process before starting a new one');
-      activeProcess.process.kill();
-    }
-
-    const cmdArgs = ['-d', '--path', args.projectPath];
-    if (args.scene) {
-      logDebug(`Adding scene parameter: ${args.scene}`);
-      cmdArgs.push(args.scene);
-    }
-
-    logDebug(`Running Godot project: ${args.projectPath}`);
-    const process = spawn(godotPath, cmdArgs, { stdio: 'pipe' });
-    const output: string[] = [];
-    const errors: string[] = [];
-
-    process.stdout?.on('data', (data: Buffer) => {
-      const lines = data.toString().split('\n');
-      output.push(...lines);
-      lines.forEach((line: string) => {
-        if (line.trim()) logDebug(`[Godot stdout] ${line}`);
-      });
-    });
-
-    process.stderr?.on('data', (data: Buffer) => {
-      const lines = data.toString().split('\n');
-      errors.push(...lines);
-      lines.forEach((line: string) => {
-        if (line.trim()) logDebug(`[Godot stderr] ${line}`);
-      });
-    });
-
-    process.on('exit', (code: number | null) => {
-      logDebug(`Godot process exited with code ${code}`);
-      if (getActiveProcess()?.process === process) {
-        setActiveProcess(null);
-      }
-    });
-
-    process.on('error', (err: Error) => {
-      console.error('Failed to start Godot process:', err);
-      if (getActiveProcess()?.process === process) {
-        setActiveProcess(null);
-      }
-    });
-
-    setActiveProcess({ process, output, errors });
+    logDebug(`Starting Godot project: ${args.projectPath}`);
+    
+    // Use the centralized ProcessManager to run the project
+    const godotProcess = runGodotProject(godotPath, args.projectPath, args.scene);
+    
+    logDebug(`Godot project started with process ID: ${godotProcess.id}`);
 
     return {
       content: [
         {
           type: 'text',
-          text: `Godot project started in debug mode. Use get_debug_output to see output.`,
+          text: `Godot project started in debug mode with process ID: ${godotProcess.id}. Use get_debug_output to see output.`,
         },
       ],
     };

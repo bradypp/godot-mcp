@@ -58,8 +58,9 @@ This creates a powerful feedback loop where AI assistants can learn from actual 
 
 - **🚀 Launch Godot Editor**: Open the Godot editor for specific projects
 - **▶️ Run Godot Projects**: Execute projects in debug mode with real-time output capture
-- **🛑 Control Execution**: Start and stop Godot projects programmatically
+- **🛑 Control Execution**: Start and stop Godot projects programmatically with reliable process management
 - **📊 Debug Output Capture**: Retrieve comprehensive console output and error messages
+- **📈 Process Monitoring**: Get detailed status of all running Godot processes
 - **ℹ️ System Information**: Get installed Godot version and project metadata
 - **📁 Project Discovery**: Find and list Godot projects in specified directories
 
@@ -83,6 +84,8 @@ This creates a powerful feedback loop where AI assistants can learn from actual 
 - **🔒 Read-Only Mode**: Restrict operations to analysis-only for secure environments
 - **✅ Path Validation**: Comprehensive project and file path verification
 - **🛡️ Error Handling**: Robust error reporting with actionable suggestions
+- **🔄 Process Cleanup**: Automatic cleanup of all processes on server shutdown
+- **🛡️ Cross-Platform Reliability**: Robust process management on Windows, Linux, and macOS
 
 ## Requirements
 
@@ -137,6 +140,7 @@ Add to your Cline MCP settings file:
         "run_project",
         "get_debug_output",
         "stop_project",
+        "get_process_status",
         "get_godot_version",
         "list_projects",
         "get_project_info",
@@ -399,9 +403,34 @@ Retrieve current debug output and errors from running projects.
 
 #### `stop_project`
 
-Stop any currently running Godot project.
+Stop any currently running Godot project with reliable process termination.
 
 **Parameters**: None
+
+#### `get_process_status`
+
+Get detailed status information about all running Godot processes.
+
+**Parameters**: None
+
+**Example Response**:
+```json
+{
+  "processCount": 1,
+  "processes": [
+    {
+      "id": "godot_1234567890_abc123",
+      "pid": 12345,
+      "projectPath": "/home/user/my-game",
+      "scene": "scenes/MainMenu.tscn",
+      "startTime": "2024-01-15T10:30:00.000Z",
+      "isTerminating": false,
+      "outputLines": 15,
+      "errorLines": 0
+    }
+  ]
+}
+```
 
 ### UID Tools (Godot 4.4+)
 
@@ -458,6 +487,8 @@ src/
 3. **Robust Error Handling**: Comprehensive error reporting with actionable suggestions
 4. **Security First**: Read-only mode and input validation protect against misuse
 5. **Cross-platform Support**: Platform-agnostic design with OS-specific handling where needed
+6. **Reliable Process Management**: Robust process lifecycle management with no orphaned processes
+7. **Graceful Shutdown**: Automatic cleanup of all resources on server termination
 
 ### Tool Registration System
 
@@ -565,6 +596,7 @@ Set the `READ_ONLY_MODE` environment variable to `"true"`:
 
 - `get_debug_output`: Capture console output
 - `stop_project`: Stop running projects
+- `get_process_status`: Monitor process status
 
 **UID Tools**:
 
@@ -707,6 +739,9 @@ A: Yes, each instance operates independently. Useful for working with multiple p
 
 **Q: What happens if Godot crashes during an operation?**
 A: The server detects process failures and returns appropriate error messages with suggestions for resolution.
+
+**Q: How reliable is process termination on different platforms?**
+A: The server uses platform-specific process management: Windows (taskkill), Unix (SIGTERM/SIGKILL), ensuring reliable termination across all operating systems.
 
 **Q: Are temporary files created during operations?**
 A: No, the server uses a bundled GDScript approach that avoids temporary file creation for better performance and security.

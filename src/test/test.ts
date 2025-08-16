@@ -32,9 +32,10 @@ const runTests = async (): Promise<void> => {
       // System tools
       'get_godot_version',
 
-      // Debug tools
-      'stop_project',
-      'get_debug_output',
+          // Debug tools
+    'stop_project',
+    'get_debug_output',
+    'get_process_status',
 
       // Project tools
       'launch_editor',
@@ -165,7 +166,7 @@ const runTests = async (): Promise<void> => {
     logInfo('Test 7: Tool Categories Verification');
     const categories = {
       system: ['get_godot_version'],
-      debug: ['stop_project', 'get_debug_output'],
+      debug: ['stop_project', 'get_debug_output', 'get_process_status'],
       project: ['launch_editor', 'run_project', 'list_projects', 'get_project_info'],
       scene: ['create_scene', 'add_node', 'load_sprite', 'export_mesh_library', 'save_scene'],
       uid: ['get_uid', 'update_project_uids'],
