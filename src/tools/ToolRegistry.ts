@@ -12,6 +12,7 @@ import { getGodotVersionDefinition, handleGetGodotVersion } from './system/GetGo
 // Debug tools
 import { stopProjectDefinition, handleStopProject } from './debug/StopProjectTool';
 import { getDebugOutputDefinition, handleGetDebugOutput } from './debug/GetDebugOutputTool';
+import { getProcessStatusDefinition, handleGetProcessStatus } from './debug/GetProcessStatusTool';
 
 // Project tools
 import { launchEditorDefinition, handleLaunchEditor } from './project/LaunchEditorTool';
@@ -69,6 +70,14 @@ export const toolRegistry: Map<string, ToolRegistration> = new Map([
     {
       definition: getDebugOutputDefinition,
       handler: handleGetDebugOutput,
+      readOnly: true,
+    },
+  ],
+  [
+    'get_process_status',
+    {
+      definition: getProcessStatusDefinition,
+      handler: handleGetProcessStatus,
       readOnly: true,
     },
   ],

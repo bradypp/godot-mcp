@@ -6,7 +6,7 @@
 import { ToolDefinition, ToolResponse } from '../../server/types';
 import { createJsonResponse } from '../BaseToolHandler';
 import { createErrorResponse } from '../../utils/ErrorHandler';
-import { getActiveProcess } from '../../core/ProcessManager';
+import { getActiveProcess, getProcessStatus } from '../../core/ProcessManager';
 
 export const getDebugOutputDefinition: ToolDefinition = {
   name: 'get_debug_output',
@@ -27,7 +27,17 @@ export const handleGetDebugOutput = async (): Promise<ToolResponse> => {
     ]);
   }
 
+  const processStatus = getProcessStatus();
+
   return createJsonResponse({
+    processStatus: {
+      activeProcessId: activeProcess.id,
+      processCount: processStatus.processCount,
+      projectPath: activeProcess.projectPath,
+      scene: activeProcess.scene,
+      startTime: activeProcess.startTime,
+      isTerminating: activeProcess.isTerminating
+    },
     output: activeProcess.output,
     errors: activeProcess.errors,
   });

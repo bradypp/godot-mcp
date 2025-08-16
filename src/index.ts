@@ -8,6 +8,7 @@
  */
 
 import { GodotMCPServer } from './server/GodotMCPServer';
+import { cleanup } from './core/ProcessManager';
 import { logInfo, logError } from './utils/Logger';
 
 /**
@@ -22,6 +23,10 @@ const main = async (): Promise<void> => {
     const handleShutdown = async (signal: string) => {
       logInfo(`Received ${signal}, shutting down gracefully...`);
       try {
+        // Clean up processes before stopping server
+        logInfo('Cleaning up processes...');
+        await cleanup();
+        
         await server.stop();
         process.exit(0);
       } catch (error) {
