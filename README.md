@@ -747,7 +747,7 @@ We welcome contributions to improve Godot MCP! Please see our [`CONTRIBUTING.md`
 
 ```bash
 # Fork and clone the repository
-git clone https://github.com/your-username/godot-mcp.git
+git clone https://github.com/bradypp/godot-mcp.git
 cd godot-mcp
 
 # Install dependencies
@@ -781,3 +781,4 @@ This project was originally forked from [Coding-Solo/godot-mcp](https://github.c
 ---
 
 **Built with ❤️ for the Godot and AI development communities**
+
